@@ -14,5 +14,6 @@ DELETE /api/events/{id} – remove (soft delete)
 
 Para Rodar: 
  1) faça o git clone do repositorio: https://github.com/gleysonanalista/ProjetoEvento.git
- 2) abra o projeto no Intellij(Ide usada para desenvolvimento)
- 3) abra um terminal e execute o comando: docker compose up --build
+ 2) Premissa: Ter o Docker Desktop instalado na maquina e Startado
+ 3) abra o projeto no Intellij(Ide usada para desenvolvimento)
+ 4) abra um terminal e execute o comando: docker compose up --build
