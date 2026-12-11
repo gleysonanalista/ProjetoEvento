@@ -24,16 +24,20 @@ public class Eventos {
     @Column(name = "LOCAL", length = 200)
     private String local;
 
+    @Column(name = "ATIVO", nullable = false)
+    private Boolean ativo = true;
+
     public Eventos() {
     }
 
     public Eventos(Long id, String titulo, String descricao,
-                  LocalDateTime dataHora, String local) {
+                   LocalDateTime dataHora, String local) {
         this.id = id;
         this.titulo = titulo;
         this.descricao = descricao;
         this.dataHora = dataHora;
         this.local = local;
+        this.ativo = true;
     }
 
     public Long getId() {
@@ -74,5 +78,13 @@ public class Eventos {
 
     public void setLocal(String local) {
         this.local = local;
+    }
+
+    public Boolean getAtivo() {
+        return ativo;
+    }
+
+    public void setAtivo(Boolean ativo) {
+        this.ativo = ativo;
     }
 }
