@@ -7,21 +7,21 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-@RestControllerAdvice
+@RestControllerAdvice(basePackages = "com.projeto.evento")
 public class EventosExceptionHandler {
 
-    /**
-     * Erros de validação do DTO
-     **/
+    private static final Logger log = LoggerFactory.getLogger(EventosExceptionHandler.class);
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> tratarValidacao(
-            MethodArgumentNotValidException ex) {
+    public ResponseEntity<ErroResponse> tratarValidacao(MethodArgumentNotValidException ex) {
 
         Map<String, String> erros = ex.getBindingResult()
                 .getFieldErrors()
@@ -29,83 +29,56 @@ public class EventosExceptionHandler {
                 .collect(Collectors.toMap(
                         erro -> erro.getField(),
                         erro -> erro.getDefaultMessage(),
-                        (mensagem1, mensagem2) -> mensagem1,
+                        (m1, m2) -> m1,
                         LinkedHashMap::new
                 ));
 
-        Map<String, Object> resposta = new LinkedHashMap<>();
-
-        resposta.put("timestamp", LocalDateTime.now());
-        resposta.put("status", HttpStatus.BAD_REQUEST.value());
-        resposta.put("erro", "Erro de validação");
-        resposta.put("mensagem", "Verifique os campos informados.");
-        resposta.put("detalhes", erros);
-
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(resposta);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                new ErroResponse(
+                        LocalDateTime.now(),
+                        HttpStatus.BAD_REQUEST.value(),
+                        "Erro de validação",
+                        "Verifique os campos informados.",
+                        erros));
     }
 
-    /**
-     * Registro não encontrado ou outros erros HTTP controlados
-     **/
     @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<Map<String, Object>> tratarStatus(
-            ResponseStatusException ex) {
+    public ResponseEntity<ErroResponse> tratarStatus(ResponseStatusException ex) {
 
-        HttpStatus status = HttpStatus.valueOf(
-                ex.getStatusCode().value()
-        );
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
 
-        Map<String, Object> resposta = new LinkedHashMap<>();
-
-        resposta.put("timestamp", LocalDateTime.now());
-        resposta.put("status", status.value());
-        resposta.put("erro", status.getReasonPhrase());
-        resposta.put("mensagem", ex.getReason());
-
-        return ResponseEntity
-                .status(status)
-                .body(resposta);
+        return ResponseEntity.status(status).body(
+                new ErroResponse(
+                        LocalDateTime.now(),
+                        status.value(),
+                        status.getReasonPhrase(),
+                        ex.getReason(),
+                        null));
     }
 
-    /**
-     * JSON inválido ou data em formato incorreto
-     **/
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<Map<String, Object>> tratarJsonInvalido(
-            HttpMessageNotReadableException ex) {
+    public ResponseEntity<ErroResponse> tratarJsonInvalido(HttpMessageNotReadableException ex) {
 
-        Map<String, Object> resposta = new LinkedHashMap<>();
-
-        resposta.put("timestamp", LocalDateTime.now());
-        resposta.put("status", HttpStatus.BAD_REQUEST.value());
-        resposta.put("erro", "JSON inválido");
-        resposta.put("mensagem",
-                "Verifique o formato e os tipos dos dados enviados.");
-
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(resposta);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
+                new ErroResponse(
+                        LocalDateTime.now(),
+                        HttpStatus.BAD_REQUEST.value(),
+                        "JSON inválido",
+                        "Verifique o formato e os tipos dos dados enviados.",
+                        null));
     }
 
-    /**
-     * Erros inesperados
-     **/
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> tratarErroGeral(
-            Exception ex) {
+    public ResponseEntity<ErroResponse> tratarErroGeral(Exception ex) {
 
-        Map<String, Object> resposta = new LinkedHashMap<>();
+        log.error("Erro inesperado", ex);
 
-        resposta.put("timestamp", LocalDateTime.now());
-        resposta.put("status", HttpStatus.INTERNAL_SERVER_ERROR.value());
-        resposta.put("erro", "Erro interno");
-        resposta.put("mensagem",
-                "Ocorreu um erro interno ao processar a solicitação.");
-
-        return ResponseEntity
-                .status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(resposta);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
+                new ErroResponse(
+                        LocalDateTime.now(),
+                        HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                        "Erro interno",
+                        "Ocorreu um erro interno ao processar a solicitação.",
+                        null));
     }
 }

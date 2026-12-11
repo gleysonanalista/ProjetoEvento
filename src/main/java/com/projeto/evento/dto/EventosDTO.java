@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 
 public class EventosDTO {
 
@@ -20,7 +21,7 @@ public class EventosDTO {
 
     @NotNull(message = "A data e hora do evento são obrigatórias.")
     @FutureOrPresent(message = "A data e hora do evento não podem estar no passado.")
-    private LocalDateTime dataHora;
+    private Date dataHora;
 
     @Size(max = 200, message = "O local deve possuir no máximo 200 caracteres.")
     private String local;
@@ -29,7 +30,7 @@ public class EventosDTO {
     }
 
     public EventosDTO(Long id, String titulo, String descricao,
-                     LocalDateTime dataHora, String local) {
+                     Date dataHora, String local) {
         this.id = id;
         this.titulo = titulo;
         this.descricao = descricao;
@@ -61,11 +62,11 @@ public class EventosDTO {
         this.descricao = descricao;
     }
 
-    public LocalDateTime getDataHora() {
+    public Date getDataHora() {
         return dataHora;
     }
 
-    public void setDataHora(LocalDateTime dataHora) {
+    public void setDataHora(Date dataHora) {
         this.dataHora = dataHora;
     }
 

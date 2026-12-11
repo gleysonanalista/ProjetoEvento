@@ -2,6 +2,7 @@ package com.projeto.evento.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 @Entity
 @Table(name = "EVENTOS")
@@ -19,7 +20,7 @@ public class Eventos {
     private String descricao;
 
     @Column(name = "DATA_HORA", nullable = false)
-    private LocalDateTime dataHora;
+    private Date dataHora;
 
     @Column(name = "LOCAL", length = 200)
     private String local;
@@ -31,7 +32,7 @@ public class Eventos {
     }
 
     public Eventos(Long id, String titulo, String descricao,
-                   LocalDateTime dataHora, String local) {
+                   Date dataHora, String local) {
         this.id = id;
         this.titulo = titulo;
         this.descricao = descricao;
@@ -64,11 +65,11 @@ public class Eventos {
         this.descricao = descricao;
     }
 
-    public LocalDateTime getDataHora() {
+    public Date getDataHora() {
         return dataHora;
     }
 
-    public void setDataHora(LocalDateTime dataHora) {
+    public void setDataHora(Date dataHora) {
         this.dataHora = dataHora;
     }
 

@@ -29,45 +29,46 @@ public class EventosService {
     @Transactional(readOnly = true)
     public EventosDTO buscarPorId(Long id) {
 
-        Eventos Eventos = buscarEventosAtivo(id);
+        Eventos eventos = buscarEventosAtivo(id);
 
-        return converterParaDTO(Eventos);
+        return converterParaDTO(eventos);
     }
 
     @Transactional
     public EventosDTO criar(EventosDTO dto) {
 
-        Eventos Eventos = new Eventos();
+        Eventos eventos = new Eventos();
 
-        Eventos.setTitulo(dto.getTitulo());
-        Eventos.setDescricao(dto.getDescricao());
-        Eventos.setDataHora(dto.getDataHora());
-        Eventos.setLocal(dto.getLocal());
+        eventos.setTitulo(dto.getTitulo());
+        eventos.setDescricao(dto.getDescricao());
+        eventos.setDataHora(dto.getDataHora());
+        eventos.setLocal(dto.getLocal());
 
-        Eventos EventosSalvo = EventosRepository.save(Eventos);
+        Eventos eventosSalvo = EventosRepository.save(eventos);
 
-        return converterParaDTO(EventosSalvo);
+        return converterParaDTO(eventosSalvo);
     }
 
     @Transactional
     public EventosDTO atualizar(Long id, EventosDTO dto) {
 
-        Eventos Eventos = buscarEventosAtivo(id);
+        Eventos eventos = buscarEventosAtivo(id);
 
-        Eventos.setTitulo(dto.getTitulo());
-        Eventos.setDescricao(dto.getDescricao());
-        Eventos.setDataHora(dto.getDataHora());
-        Eventos.setLocal(dto.getLocal());
+        eventos.setTitulo(dto.getTitulo());
+        eventos.setDescricao(dto.getDescricao());
+        eventos.setDataHora(dto.getDataHora());
+        eventos.setLocal(dto.getLocal());
 
-        Eventos EventosAtualizado = EventosRepository.save(Eventos);
+        Eventos EventosAtualizado = EventosRepository.save(eventos);
 
         return converterParaDTO(EventosAtualizado);
     }
     @Transactional
     public void excluir(Long id) {
 
-        Eventos Eventos = buscarEventosAtivo(id);
-        EventosRepository.save(Eventos);
+        Eventos eventos = buscarEventosAtivo(id);
+        eventos.setAtivo(false);
+        EventosRepository.save(eventos);
     }
 
     private Eventos buscarEventosAtivo(Long id) {
@@ -79,14 +80,14 @@ public class EventosService {
                 ));
     }
 
-    private EventosDTO converterParaDTO(Eventos Eventos) {
+    private EventosDTO converterParaDTO(Eventos eventos) {
 
         return new EventosDTO(
-                Eventos.getId(),
-                Eventos.getTitulo(),
-                Eventos.getDescricao(),
-                Eventos.getDataHora(),
-                Eventos.getLocal()
+                eventos.getId(),
+                eventos.getTitulo(),
+                eventos.getDescricao(),
+                eventos.getDataHora(),
+                eventos.getLocal()
         );
     }
 }
